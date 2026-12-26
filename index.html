@@ -996,6 +996,26 @@
       font-size: 11.5px;
       border-radius: 8px;
     }
+    @media (orientation: portrait) {
+      .song-select-gate {
+        padding: max(14px, env(safe-area-inset-top, 0px)) 14px max(22px, env(safe-area-inset-bottom, 0px));
+      }
+      .song-select-gate .gdrive-game-card {
+        max-width: 460px;
+        max-height: 86dvh;
+      }
+      .lobby-song-list {
+        max-height: none;
+      }
+    }
+    .portrait-landscape-btn {
+      margin-top: 6px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
     @media (max-height: 460px) and (orientation: landscape) {
       .song-select-gate {
         padding: 10px 14px;
@@ -2585,8 +2605,9 @@
 <body>
   <div id="portraitBlocker" role="status" aria-live="polite">
     <div class="rotate-icon">📱</div>
-    <div class="portrait-title">หมุนหน้าจอเป็นแนวนอน</div>
-    <div class="portrait-sub">lordung live ออกแบบให้ใช้งานในแนวนอนเท่านั้น</div>
+    <div class="portrait-title">โหลดเพลงพร้อมแล้ว — หมุนเป็นแนวนอน</div>
+    <div class="portrait-sub">หมุนมือถือเป็นแนวนอน หรือแตะปุ่มด้านล่างเพื่อเข้าโหมดแนวนอนเต็มจอทันที</div>
+    <button class="btn primary portrait-landscape-btn" id="btnEnterLandscape" type="button">⛶ เข้าโหมดแนวนอนเต็มจอ</button>
   </div>
 
   <div class="cloud-login-gate song-select-gate" id="songSelectGate" role="dialog" aria-modal="true" aria-label="เลือกเพลง lordung live">
@@ -2612,15 +2633,11 @@
       <div class="lobby-song-list" id="lobbySongList">
         <div style="font-size:12px;color:#94a3b8;text-align:center;padding:24px 8px;">กำลังโหลดรายชื่อเพลง...</div>
       </div>
-      <div class="lobby-footer-actions">
-        <div class="lobby-footer-group">
-          <button class="btn lobby-footer-btn" id="btnLobbySavedProjects" type="button">โปรเจกต์ที่เซฟไว้</button>
-          <button class="btn lobby-footer-btn" id="btnLobbyImportLocal" type="button">+ ไฟล์จากเครื่อง</button>
-        </div>
+      <div class="lobby-footer-actions" id="lobbyFooterActions" style="display:none;justify-content:flex-end;">
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 1</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 3</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2636,9 +2653,7 @@
       <div class="readout">BPM <input id="bpmInput" type="number" min="40" max="300" value="120" /><button id="btnAutoBpm" title="Auto Detect BPM จาก Click / Q / Cue" style="margin-left:3px;height:20px;padding:0 5px;border:1px solid var(--border);border-radius:4px;background:#2b303a;color:var(--accent);font-size:10px;font-weight:700;cursor:pointer;">Auto</button></div>
       <button class="btn" id="btnFit">Fit</button>
       <button class="btn" id="btnFullscreen" title="เต็มจอ">⛶</button>
-      <button class="btn" id="btnSaveProject">Save</button>
       <button class="btn" id="btnProjects">Projects</button>
-      <button class="btn primary" id="btnImport">↑ Import</button>
     </div>
 
     <div class="workspace">
@@ -2661,7 +2676,6 @@
     <div class="splitter" id="splitter"></div>
   </div>
 
-  <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" multiple style="display:none;" />
   <input type="file" id="bundleInput" accept=".hclive,application/octet-stream" style="display:none;" />
 
   <div id="fsCoachTip" role="tooltip" aria-live="polite"><span class="fs-tip-arrow"></span><span>⛶ แตะตรงนี้เพื่อขยายเต็มจอ</span><span class="fs-tip-close" aria-label="ปิดคำแนะนำ">✕</span></div>
@@ -2713,21 +2727,6 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="saveProjectModal">
-    <div class="modal">
-      <h3>Save Project</h3>
-      <div class="marker-snap-info" id="currentProjectHint" style="display:none;"></div>
-      <input type="text" id="projectNameInput" placeholder="ตั้งชื่อโปรเจกต์ใหม่" />
-      <div class="modal-footer" style="justify-content:space-between;">
-        <button class="btn" id="btnCancelSaveProj">Cancel</button>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn active" id="btnOverwriteProj" style="display:none;">เซฟทับไฟล์เดิม</button>
-          <button class="btn primary" id="btnConfirmSaveProj">Save</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div class="modal-backdrop" id="projectsModal">
     <div class="modal projects-modal-card">
       <div class="projects-header">
@@ -2735,7 +2734,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">lordung live • <span id="appVersionBadge">Beta 1</span></div>
+            <div class="projects-subtitle">lordung live • <span id="appVersionBadge">Beta 3</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -2902,7 +2901,6 @@
     const playheadEl = document.getElementById('playhead');
     let activeLoadEpoch = 0;
     let nextTrackSeq = 1;
-    const fileInput = document.getElementById('fileInput');
     const btnUndoEl = document.getElementById('btnUndo');
     const splitterEl = document.getElementById('splitter');
 
@@ -5103,9 +5101,6 @@
       }
     });
 
-    const openFilePicker = () => { fileInput.value = ''; fileInput.click(); };
-    document.getElementById('btnImport').addEventListener('click', openFilePicker);
-    fileInput.addEventListener('change', () => handleBatchFiles(fileInput.files));
 
     document.getElementById('btnCancelTrack').addEventListener('click', () => document.getElementById('trackModal').classList.remove('open'));
     document.getElementById('btnSaveTrack').addEventListener('click', () => {
@@ -5303,50 +5298,10 @@
       persistSnapshot();
       await cleanupOrphanBuffers();
       requestPersistentStorage();
-      document.getElementById('saveProjectModal').classList.remove('open');
       if (!(extraMeta && extraMeta.silentToast)) {
         showToast(overwriteExisting ? `เซฟทับ "${name}" แล้ว` : `บันทึกใหม่ "${name}" แล้ว`);
       }
     }
-
-    document.getElementById('btnSaveProject').addEventListener('click', () => {
-      const index = readProjectsIndex();
-      const current = state.lastSavedProjectId ? index.find(p => p.id === state.lastSavedProjectId) : null;
-      const hintEl = document.getElementById('currentProjectHint');
-      const overwriteBtn = document.getElementById('btnOverwriteProj');
-      const saveAsBtn = document.getElementById('btnConfirmSaveProj');
-      const nameInput = document.getElementById('projectNameInput');
-
-      if (current) {
-        hintEl.style.display = 'block';
-        hintEl.textContent = `โปรเจกต์ปัจจุบัน: ${current.name}`;
-        overwriteBtn.style.display = 'inline-flex';
-        saveAsBtn.textContent = 'Save As';
-        nameInput.value = current.name;
-      } else {
-        hintEl.style.display = 'none';
-        overwriteBtn.style.display = 'none';
-        saveAsBtn.textContent = 'Save';
-        nameInput.value = 'lordung live ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-      }
-      document.getElementById('saveProjectModal').classList.add('open');
-    });
-
-    document.getElementById('btnCancelSaveProj').addEventListener('click', () => document.getElementById('saveProjectModal').classList.remove('open'));
-
-    document.getElementById('btnOverwriteProj').addEventListener('click', async () => {
-      const index = readProjectsIndex();
-      const current = state.lastSavedProjectId ? index.find(p => p.id === state.lastSavedProjectId) : null;
-      if (!current) return;
-      const typed = document.getElementById('projectNameInput').value.trim() || current.name;
-      await writeProjectEntry(current.id, typed, true);
-    });
-
-    document.getElementById('btnConfirmSaveProj').addEventListener('click', async () => {
-      const name = document.getElementById('projectNameInput').value.trim() || 'Untitled Project';
-      const id = 'proj_' + Date.now();
-      await writeProjectEntry(id, name, false);
-    });
 
     async function loadSavedProject(entry) {
       activeLoadEpoch++;
@@ -5754,13 +5709,50 @@
     const lobbyProgressBarEl = document.getElementById('lobbyProgressBar');
     const btnLobbyBackToStageEl = document.getElementById('btnLobbyBackToStage');
 
+    async function setPortraitLobbyOrientation() {
+      try {
+        if (screen.orientation && screen.orientation.unlock) {
+          screen.orientation.unlock();
+        }
+      } catch {}
+    }
+
+    async function enterStageLandscapeMode(withFullscreen = false) {
+      try {
+        if (withFullscreen && !getFullscreenElement()) {
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+          if (req) {
+            await Promise.resolve(req.call(el)).catch(() => {});
+          }
+        }
+      } catch {}
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape');
+        }
+      } catch {}
+      scheduleAutoFitToFullSong();
+    }
+
+    const btnEnterLandscapeEl = document.getElementById('btnEnterLandscape');
+    if (btnEnterLandscapeEl) {
+      btnEnterLandscapeEl.addEventListener('click', () => {
+        enterStageLandscapeMode(true);
+      });
+    }
+
     function openSongSelectGate() {
       if (typeof hideFullscreenCoachTip === 'function') hideFullscreenCoachTip();
       if (!songSelectGateEl) return;
       songSelectGateEl.classList.remove('hidden');
       document.body.classList.add('login-screen-active');
+      setPortraitLobbyOrientation();
+      const lobbyFooterEl = document.getElementById('lobbyFooterActions');
       if (btnLobbyBackToStageEl) {
-        btnLobbyBackToStageEl.style.display = state.tracks.length > 0 ? 'inline-flex' : 'none';
+        const hasTracks = state.tracks.length > 0;
+        btnLobbyBackToStageEl.style.display = hasTracks ? 'inline-flex' : 'none';
+        if (lobbyFooterEl) lobbyFooterEl.style.display = hasTracks ? 'flex' : 'none';
       }
       if (!gdriveDragonLoaded && !gdriveBusy) {
         listGdriveDragonFolders();
@@ -5856,6 +5848,7 @@
       if (!songSelectGateEl) return;
       songSelectGateEl.classList.add('hidden');
       document.body.classList.remove('login-screen-active');
+      enterStageLandscapeMode(false);
       if (typeof maybeStartHcCoach === 'function') {
         setTimeout(() => maybeStartHcCoach(), 320);
       }
@@ -6611,18 +6604,6 @@
     const btnLobbyRef = document.getElementById('btnLobbyRefresh');
     if (btnLobbyRef) btnLobbyRef.addEventListener('click', listGdriveDragonFolders);
 
-    const btnLobbySavedProjects = document.getElementById('btnLobbySavedProjects');
-    if (btnLobbySavedProjects) {
-      btnLobbySavedProjects.addEventListener('click', () => {
-        closeSongSelectGate();
-        const pmBtn = document.getElementById('btnProjects');
-        if (pmBtn) pmBtn.click();
-      });
-    }
-    const btnLobbyImportLocal = document.getElementById('btnLobbyImportLocal');
-    if (btnLobbyImportLocal) {
-      btnLobbyImportLocal.addEventListener('click', () => openFilePicker());
-    }
     if (btnLobbyBackToStageEl) {
       btnLobbyBackToStageEl.addEventListener('click', () => closeSongSelectGate());
     }
@@ -6705,7 +6686,7 @@
       if (!mixerChannelsEl) return;
       mixerChannelsEl.innerHTML = '';
       if (!state.tracks.length) {
-        mixerChannelsEl.innerHTML = '<div class="mixer-empty"><strong>ยังไม่มีแทร็กเสียงในโปรเจกต์</strong><span>เปิดเพลงจาก Projects หรือ Import ไฟล์เสียงก่อนใช้งาน Mixer</span></div>';
+        mixerChannelsEl.innerHTML = '<div class="mixer-empty"><strong>ยังไม่มีแทร็กเสียงในโปรเจกต์</strong><span>เลือกเพลงจาก Projects ก่อนใช้งาน Mixer</span></div>';
         return;
       }
       const shortMixerNames = getShortTrackDisplayNames(state.tracks);

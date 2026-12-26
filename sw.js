@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lordung-live-pwa-beta-1';
+const CACHE_NAME = 'lordung-live-pwa-beta-3';
 const CACHE_PREFIX = 'lordung-live-pwa-';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
