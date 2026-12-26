@@ -2637,7 +2637,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 3</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 4</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2734,7 +2734,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">lordung live • <span id="appVersionBadge">Beta 3</span></div>
+            <div class="projects-subtitle">lordung live • <span id="appVersionBadge">Beta 4</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -5711,11 +5711,23 @@
 
     async function setPortraitLobbyOrientation() {
       try {
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('portrait');
+          return;
+        }
+      } catch {}
+      try {
         if (screen.orientation && screen.orientation.unlock) {
           screen.orientation.unlock();
         }
       } catch {}
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && songSelectGateEl && !songSelectGateEl.classList.contains('hidden')) {
+        setPortraitLobbyOrientation();
+      }
+    });
 
     async function enterStageLandscapeMode(withFullscreen = false) {
       try {
